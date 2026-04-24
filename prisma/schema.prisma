@@ -1,0 +1,200 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  userID       String   @id @default(cuid())
+  email        String   @unique
+  phone        String?
+  passwordHash String
+  createdAt    DateTime @default(now())
+  activeRole   String   @default("SENDER") // SENDER | COURIER | ADMIN
+
+  sender   Sender?
+  courier  FreelanceCourier?
+  ratings  Rating[]
+
+  @@map("users")
+}
+
+model Sender {
+  senderID          String  @id @default(cuid())
+  userID            String  @unique
+  defaultPickupAddr String?
+  billingInfo       String?
+  preferredZoneID   String?
+
+  user          User   @relation(fields: [userID], references: [userID], onDelete: Cascade)
+  preferredZone Zone?  @relation("SenderZone", fields: [preferredZoneID], references: [zoneID])
+  orders        DeliveryOrder[]
+
+  @@map("senders")
+}
+
+model FreelanceCourier {
+  courierID          String  @id @default(cuid())
+  userID             String  @unique
+  vehicleType        String?
+  certificationLevel String  @default("STANDARD") // STANDARD | CERTIFIED
+  trustIndex         Float   @default(5.0)
+  walletBalance      Decimal @default(0) @db.Decimal(10, 2)
+  isAvailable        Boolean @default(true)
+  currentZoneID      String?
+
+  user          User   @relation(fields: [userID], references: [userID], onDelete: Cascade)
+  currentZone   Zone?  @relation("CourierZone", fields: [currentZoneID], references: [zoneID])
+  orders        DeliveryOrder[]
+  ledgerEntries CourierLedger[]
+
+  @@map("freelance_couriers")
+}
+
+model DeliveryOrder {
+  orderID       String   @id @default(cuid())
+  senderID      String
+  courierID     String?
+  parcelID      String   @unique
+  pickupHubID   String?
+  dropHubID     String?
+  urgencyFactor Float    @default(1.0)
+  quotedFee     Decimal  @db.Decimal(10, 2)
+  paymentStatus String   @default("PENDING") // PENDING | HELD | RELEASED
+  orderStatus   String   @default("PENDING") // PENDING | ASSIGNED | HUB_SORTING | OUT_FOR_DELIVERY | DELIVERED | CANCELLED
+  placedAt      DateTime @default(now())
+
+  sender      Sender             @relation(fields: [senderID], references: [senderID])
+  courier     FreelanceCourier?  @relation(fields: [courierID], references: [courierID])
+  parcel      Parcel             @relation(fields: [parcelID], references: [parcelID])
+  pickupHub   UrbanHub?          @relation("PickupHub", fields: [pickupHubID], references: [hubID])
+  dropHub     UrbanHub?          @relation("DropHub", fields: [dropHubID], references: [hubID])
+  milestones  TrackingMilestone[]
+  transaction Transaction?
+  ratings     Rating[]
+
+  @@map("delivery_orders")
+}
+
+model Parcel {
+  parcelID          String  @id @default(cuid())
+  weightKG          Float
+  dimensionsCM      String?
+  itemType          String
+  isFragile         Boolean @default(false)
+  isPerishable      Boolean @default(false)
+  requiresCertified Boolean @default(false)
+
+  order DeliveryOrder?
+
+  @@map("parcels")
+}
+
+model TrackingMilestone {
+  milestoneID String   @id @default(cuid())
+  orderID     String
+  status      String   // PENDING | ASSIGNED | HUB_SORTING | OUT_FOR_DELIVERY | DELIVERED | CANCELLED
+  changedAt   DateTime @default(now())
+  locationLat Float?
+  locationLng Float?
+  notes       String?
+
+  order DeliveryOrder @relation(fields: [orderID], references: [orderID], onDelete: Cascade)
+
+  @@map("tracking_milestones")
+}
+
+model Transaction {
+  transactionID String    @id @default(cuid())
+  orderID       String    @unique
+  amount        Decimal   @db.Decimal(10, 2)
+  status        String    @default("HELD") // HELD | RELEASED
+  heldAt        DateTime  @default(now())
+  releasedAt    DateTime?
+  platformFee   Decimal   @db.Decimal(10, 2)
+  courierPayout Decimal   @db.Decimal(10, 2)
+
+  order         DeliveryOrder  @relation(fields: [orderID], references: [orderID])
+  ledgerEntries CourierLedger[]
+
+  @@map("transactions")
+}
+
+model CourierLedger {
+  ledgerID      String   @id @default(cuid())
+  courierID     String
+  transactionID String
+  amount        Decimal  @db.Decimal(10, 2)
+  entryType     String   // CREDIT | DEBIT
+  createdAt     DateTime @default(now())
+
+  courier     FreelanceCourier @relation(fields: [courierID], references: [courierID])
+  transaction Transaction      @relation(fields: [transactionID], references: [transactionID])
+
+  @@map("courier_ledger")
+}
+
+model Rating {
+  ratingID        String   @id @default(cuid())
+  orderID         String
+  raterUserID     String
+  raterRole       String   // SENDER | RECIPIENT
+  score           Int
+  weightedContrib Float
+  comment         String?
+  createdAt       DateTime @default(now())
+
+  order  DeliveryOrder @relation(fields: [orderID], references: [orderID])
+  rater  User          @relation(fields: [raterUserID], references: [userID])
+
+  @@map("ratings")
+}
+
+model UrbanHub {
+  hubID       String @id @default(cuid())
+  hubName     String
+  address     String
+  latitude    Float
+  longitude   Float
+  zoneID      String
+  capacity    Int
+  currentLoad Int    @default(0)
+
+  zone         Zone            @relation(fields: [zoneID], references: [zoneID])
+  pickupOrders DeliveryOrder[] @relation("PickupHub")
+  dropOrders   DeliveryOrder[] @relation("DropHub")
+
+  @@map("urban_hubs")
+}
+
+model Zone {
+  zoneID          String  @id @default(cuid())
+  zoneName        String
+  zoneType        String  // URBAN | SUBURBAN | INTER_CITY
+  cityName        String
+  isInterCity     Boolean @default(false)
+  boundaryGeoJSON String?
+
+  hubs        UrbanHub[]
+  multipliers IncentiveMultiplier[]
+  senders     Sender[]             @relation("SenderZone")
+  couriers    FreelanceCourier[]   @relation("CourierZone")
+
+  @@map("zones")
+}
+
+model IncentiveMultiplier {
+  multiplierID   String   @id @default(cuid())
+  zoneID         String
+  multiplierType String   // PEAK_HOUR | WEATHER | SPECIAL_EVENT
+  factor         Float
+  startTime      DateTime
+  endTime        DateTime
+  isActive       Boolean  @default(true)
+
+  zone Zone @relation(fields: [zoneID], references: [zoneID])
+
+  @@map("incentive_multipliers")
+}
