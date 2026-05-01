@@ -134,10 +134,10 @@ export default function ProfilePage() {
 
       {/* ── Role banner ── */}
       <div
-        className={`bg-gradient-to-r ${rc.bannerColor} rounded-2xl p-6 text-white shadow-lg`}
+        className={`bg-linear-to-r ${rc.bannerColor} rounded-2xl p-6 text-white shadow-lg`}
       >
         <div className="flex items-center gap-5">
-          <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center text-4xl flex-shrink-0">
+          <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center text-4xl shrink-0">
             {rc.emoji}
           </div>
           <div className="flex-1 min-w-0">
@@ -195,7 +195,7 @@ export default function ProfilePage() {
 
         {role === 'SENDER' && profile?.sender && (
           <div className="mt-4 pt-4 border-t border-white/20 flex items-center gap-3">
-            <MapPin className="w-4 h-4 text-white/60 flex-shrink-0" />
+            <MapPin className="w-4 h-4 text-white/60 shrink-0" />
             <p className="text-white/70 text-sm">
               Default pickup:{' '}
               <span className="text-white font-medium">
@@ -370,7 +370,7 @@ export default function ProfilePage() {
                 }`}
               >
                 <div
-                  className={`text-2xl flex-shrink-0 ${
+                  className={`text-2xl shrink-0 ${
                     profile?.courier?.certificationLevel === 'CERTIFIED'
                       ? 'text-green-600'
                       : 'text-yellow-600'
@@ -451,7 +451,7 @@ export default function ProfilePage() {
                 </div>
                 <p className="text-xs text-gray-500 mt-2">
                   {(profile?.courier?.trustIndex ?? 0) >= 4.5
-                    ? '🏆 Excellent! You're in the top tier of couriers.'
+                    ? "🏆 Excellent! You're in the top tier of couriers."
                     : (profile?.courier?.trustIndex ?? 0) >= 3.5
                       ? '👍 Good standing. Keep delivering and collecting ratings!'
                       : '📈 Keep completing deliveries to improve your trust score.'}
@@ -519,13 +519,13 @@ export default function ProfilePage() {
                     >
                       {form.isAvailable
                         ? 'New orders will appear in your Available Orders list'
-                        : 'You won't receive new order assignments while offline'}
+                        : "You won't receive new order assignments while offline"}
                     </p>
                   </div>
                 </div>
                 {/* Toggle pill */}
                 <div
-                  className={`w-12 h-6 rounded-full transition-colors flex-shrink-0 flex items-center px-0.5 ${
+                  className={`w-12 h-6 rounded-full transition-colors shrink-0 flex items-center px-0.5 ${
                     form.isAvailable ? 'bg-green-500' : 'bg-gray-300'
                   }`}
                 >
@@ -541,7 +541,7 @@ export default function ProfilePage() {
             {/* Current zone */}
             {profile?.courier?.currentZone && (
               <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 flex items-center gap-3">
-                <MapPin className="w-5 h-5 text-blue-500 flex-shrink-0" />
+                <MapPin className="w-5 h-5 text-blue-500 shrink-0" />
                 <div>
                   <p className="text-sm font-bold text-blue-800">Current Zone</p>
                   <p className="text-xs text-blue-600 mt-0.5">
@@ -583,7 +583,7 @@ export default function ProfilePage() {
                   'Oversee escrow payment system and transactions',
                 ].map((capability) => (
                   <li key={capability} className="flex items-start gap-2 text-sm text-purple-700">
-                    <CheckCircle className="w-4 h-4 text-purple-500 flex-shrink-0 mt-0.5" />
+                    <CheckCircle className="w-4 h-4 text-purple-500 shrink-0 mt-0.5" />
                     {capability}
                   </li>
                 ))}
@@ -595,7 +595,7 @@ export default function ProfilePage() {
         {/* Error */}
         {error && (
           <div className="flex items-start gap-2 bg-red-50 text-red-700 text-sm p-4 rounded-xl border border-red-100">
-            <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
         )}
@@ -603,7 +603,7 @@ export default function ProfilePage() {
         {/* Success */}
         {saved && (
           <div className="flex items-center gap-2 bg-green-50 text-green-700 text-sm p-4 rounded-xl border border-green-200">
-            <CheckCircle className="w-4 h-4 flex-shrink-0" />
+            <CheckCircle className="w-4 h-4 shrink-0" />
             <span>Profile updated successfully!</span>
           </div>
         )}

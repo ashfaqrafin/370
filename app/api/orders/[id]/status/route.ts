@@ -5,8 +5,9 @@ import { prisma } from '@/lib/prisma'
 
 const STATUS_FLOW = ['PENDING', 'ASSIGNED', 'HUB_SORTING', 'OUT_FOR_DELIVERY', 'DELIVERED']
 
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params
     const session = await getServerSession(authOptions)
     if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
@@ -16,7 +17,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
       return NextResponse.json({ error: 'Invalid status value' }, { status: 400 })
     }
 
-    const order = await prisma.deliveryOrder.findUnique({ where: { orderID: params.id } })
+    const order = await prisma.deliveryOrder.findUnique({ where: { orderID: id } })
     if (!order) return NextResponse.json({ error: 'Order not found' }, { status: 404 })
 
     // Couriers can only update their own orders; admins can update any
@@ -41,13 +42,13 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 
     const result = await prisma.$transaction(async (tx) => {
       const updatedOrder = await tx.deliveryOrder.update({
-        where: { orderID: params.id },
+        where: { orderID: id },
         data: { orderStatus: status },
       })
 
       await tx.trackingMilestone.create({
         data: {
-          orderID: params.id,
+          orderID: id,
           status,
           notes: notes ?? null,
           locationLat: locationLat ?? null,
@@ -57,7 +58,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 
       // On delivery: release escrow, credit courier wallet, write ledger entry
       if (status === 'DELIVERED') {
-        const txn = await tx.transaction.findUnique({ where: { orderID: params.id } })
+        const txn = await tx.transaction.findUnique({ where: { orderID: id } })
 
         if (txn && txn.status !== 'RELEASED') {
           await tx.transaction.update({
@@ -66,7 +67,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
           })
 
           await tx.deliveryOrder.update({
-            where: { orderID: params.id },
+            where: { orderID: id },
             data: { paymentStatus: 'RELEASED' },
           })
 

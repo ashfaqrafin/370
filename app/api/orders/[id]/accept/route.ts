@@ -3,15 +3,16 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 
-export async function POST(req: Request, { params }: { params: { id: string } }) {
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params
     const session = await getServerSession(authOptions)
     if (!session || session.user.activeRole !== 'COURIER' || !session.user.courierID) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
     const order = await prisma.deliveryOrder.findUnique({
-      where: { orderID: params.id },
+      where: { orderID: id },
       include: {
         parcel: true,
         pickupHub: { include: { zone: true } },
@@ -39,7 +40,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
 
     const updated = await prisma.$transaction(async (tx) => {
       const updatedOrder = await tx.deliveryOrder.update({
-        where: { orderID: params.id },
+        where: { orderID: id },
         data: {
           courierID: session.user.courierID,
           orderStatus: 'ASSIGNED',
@@ -48,7 +49,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
 
       await tx.trackingMilestone.create({
         data: {
-          orderID: params.id,
+          orderID: id,
           status: 'ASSIGNED',
           notes: 'Courier accepted the delivery',
         },

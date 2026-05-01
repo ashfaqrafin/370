@@ -60,10 +60,10 @@ async function getOrder(id: string) {
 export default async function PublicTrackingPage({
   params,
 }: {
-  params: { id: string }
+  params: Promise<{ id: string }>
 }) {
-  const order = await getOrder(params.id)
-  const orderId = params.id
+  const { id: orderId } = await params
+  const order = await getOrder(orderId)
 
   const currentIdx = order ? STATUS_FLOW.indexOf(order.orderStatus) : -1
   const isCancelled = order?.orderStatus === 'CANCELLED'
@@ -75,7 +75,7 @@ export default async function PublicTrackingPage({
     : 0
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-blue-50">
+    <div className="min-h-screen bg-linear-to-br from-orange-50 via-white to-blue-50">
       {/* ── Navbar ── */}
       <nav className="bg-white/90 backdrop-blur-sm border-b border-gray-100 sticky top-0 z-10">
         <div className="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
@@ -148,10 +148,10 @@ export default async function PublicTrackingPage({
             <div
               className={`rounded-2xl p-6 text-white text-center shadow-lg ${
                 isDelivered
-                  ? 'bg-gradient-to-r from-green-500 to-green-600 shadow-green-200'
+                  ? 'bg-linear-to-r from-green-500 to-green-600 shadow-green-200'
                   : isCancelled
-                    ? 'bg-gradient-to-r from-red-500 to-red-600 shadow-red-200'
-                    : 'bg-gradient-to-r from-orange-500 to-orange-600 shadow-orange-200'
+                    ? 'bg-linear-to-r from-red-500 to-red-600 shadow-red-200'
+                    : 'bg-linear-to-r from-orange-500 to-orange-600 shadow-orange-200'
               }`}
             >
               <div className="text-4xl mb-2">
@@ -202,7 +202,7 @@ export default async function PublicTrackingPage({
                       <div key={status} className="flex items-start gap-4 relative">
                         {/* Milestone node */}
                         <div
-                          className={`w-10 h-10 rounded-full border-2 flex items-center justify-center flex-shrink-0 z-10 transition-all ${
+                          className={`w-10 h-10 rounded-full border-2 flex items-center justify-center shrink-0 z-10 transition-all ${
                             isCurrent
                               ? 'bg-orange-500 border-orange-500 text-white shadow-lg shadow-orange-200 scale-110'
                               : reached
@@ -260,7 +260,7 @@ export default async function PublicTrackingPage({
 
                           {ms?.locationLat && (
                             <div className="flex items-center gap-1 mt-1">
-                              <MapPin className="w-3 h-3 text-blue-400 flex-shrink-0" />
+                              <MapPin className="w-3 h-3 text-blue-400 shrink-0" />
                               <p className="text-xs text-blue-500 font-mono">
                                 {Number(ms.locationLat).toFixed(4)},{' '}
                                 {Number(ms.locationLng).toFixed(4)}
@@ -289,7 +289,7 @@ export default async function PublicTrackingPage({
                   {/* Cancelled node */}
                   {isCancelled && (
                     <div className="flex items-start gap-4 relative">
-                      <div className="w-10 h-10 rounded-full border-2 bg-red-500 border-red-500 text-white flex items-center justify-center flex-shrink-0 z-10 text-sm">
+                      <div className="w-10 h-10 rounded-full border-2 bg-red-500 border-red-500 text-white flex items-center justify-center shrink-0 z-10 text-sm">
                         ❌
                       </div>
                       <div className="flex-1 bg-red-50 border border-red-200 rounded-xl px-4 py-3 -ml-1">
@@ -372,7 +372,7 @@ export default async function PublicTrackingPage({
 
                 {/* Pickup */}
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 bg-green-100 text-green-700 rounded-xl flex items-center justify-center font-bold text-xs flex-shrink-0 mt-0.5">
+                  <div className="w-8 h-8 bg-green-100 text-green-700 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
                     A
                   </div>
                   <div className="flex-1 min-w-0">
@@ -392,13 +392,13 @@ export default async function PublicTrackingPage({
 
                 {/* Connector */}
                 <div className="ml-4 flex items-center gap-2">
-                  <div className="w-0.5 h-5 bg-gradient-to-b from-green-300 to-red-300" />
+                  <div className="w-0.5 h-5 bg-linear-to-b from-green-300 to-red-300" />
                   <span className="text-sm text-gray-400">🚴</span>
                 </div>
 
                 {/* Drop */}
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 bg-red-100 text-red-700 rounded-xl flex items-center justify-center font-bold text-xs flex-shrink-0 mt-0.5">
+                  <div className="w-8 h-8 bg-red-100 text-red-700 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
                     B
                   </div>
                   <div className="flex-1 min-w-0">
@@ -424,7 +424,7 @@ export default async function PublicTrackingPage({
                   Your Courier
                 </h3>
                 <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center text-3xl flex-shrink-0">
+                  <div className="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center text-3xl shrink-0">
                     🚴
                   </div>
                   <div className="flex-1">

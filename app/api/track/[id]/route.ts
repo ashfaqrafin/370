@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
-export async function GET(req: Request, { params }: { params: { id: string } }) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params
     const order = await prisma.deliveryOrder.findUnique({
-      where: { orderID: params.id },
+      where: { orderID: id },
       include: {
         parcel: true,
         pickupHub: true,
