@@ -1,49 +1,49 @@
-'use client'
-import { useState, useEffect, Suspense } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
-import Link from 'next/link'
-import { Truck, Package, Eye, EyeOff, AlertCircle } from 'lucide-react'
+"use client";
+import { useState, useEffect, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { Truck, Package, Eye, EyeOff, AlertCircle } from "lucide-react";
 
 function RegisterForm() {
-  const router = useRouter()
-  const searchParams = useSearchParams()
+  const router = useRouter();
+  const searchParams = useSearchParams();
 
-  const [role, setRole] = useState<'SENDER' | 'COURIER'>('SENDER')
-  const [email, setEmail] = useState('')
-  const [phone, setPhone] = useState('')
-  const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [role, setRole] = useState<"SENDER" | "COURIER">("SENDER");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (searchParams.get('role') === 'courier') setRole('COURIER')
-  }, [searchParams])
+    if (searchParams.get("role") === "courier") setRole("COURIER");
+  }, [searchParams]);
 
   async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    setLoading(true)
-    setError('')
+    e.preventDefault();
+    setLoading(true);
+    setError("");
 
     if (password.length < 8) {
-      setError('Password must be at least 8 characters')
-      setLoading(false)
-      return
+      setError("Password must be at least 8 characters");
+      setLoading(false);
+      return;
     }
 
-    const res = await fetch('/api/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+    const res = await fetch("/api/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password, phone, role }),
-    })
+    });
 
-    const data = await res.json()
-    setLoading(false)
+    const data = await res.json();
+    setLoading(false);
 
     if (!res.ok) {
-      setError(data.error || 'Registration failed. Please try again.')
+      setError(data.error || "Registration failed. Please try again.");
     } else {
-      router.push('/login?registered=true')
+      router.push("/login?registered=true");
     }
   }
 
@@ -56,10 +56,16 @@ function RegisterForm() {
             <div className="bg-orange-500 text-white p-2.5 rounded-xl">
               <Truck className="w-6 h-6" />
             </div>
-            <span className="font-extrabold text-2xl text-gray-900">UrbanLogix</span>
+            <span className="font-extrabold text-2xl text-gray-900">
+              UrbanLogix
+            </span>
           </Link>
-          <h1 className="text-2xl font-bold text-gray-900">Create your account</h1>
-          <p className="text-gray-500 text-sm mt-1">Join the urban delivery network today</p>
+          <h1 className="text-2xl font-bold text-gray-900">
+            Create your account
+          </h1>
+          <p className="text-gray-500 text-sm mt-1">
+            Join the urban delivery network today
+          </p>
         </div>
 
         <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-8">
@@ -67,60 +73,64 @@ function RegisterForm() {
           <div className="grid grid-cols-2 gap-3 mb-6">
             <button
               type="button"
-              onClick={() => setRole('SENDER')}
+              onClick={() => setRole("SENDER")}
               className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${
-                role === 'SENDER'
-                  ? 'border-orange-500 bg-orange-50 shadow-sm'
-                  : 'border-gray-200 hover:border-gray-300 bg-white'
+                role === "SENDER"
+                  ? "border-orange-500 bg-orange-50 shadow-sm"
+                  : "border-gray-200 hover:border-gray-300 bg-white"
               }`}
             >
               <Package
-                className={`w-7 h-7 ${role === 'SENDER' ? 'text-orange-500' : 'text-gray-400'}`}
+                className={`w-7 h-7 ${role === "SENDER" ? "text-orange-500" : "text-gray-400"}`}
               />
               <span
                 className={`text-sm font-bold ${
-                  role === 'SENDER' ? 'text-orange-700' : 'text-gray-600'
+                  role === "SENDER" ? "text-orange-700" : "text-gray-600"
                 }`}
               >
                 I&apos;m a Sender
               </span>
-              <span className="text-xs text-gray-400 text-center">Send packages</span>
+              <span className="text-xs text-gray-400 text-center">
+                Send packages
+              </span>
             </button>
 
             <button
               type="button"
-              onClick={() => setRole('COURIER')}
+              onClick={() => setRole("COURIER")}
               className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${
-                role === 'COURIER'
-                  ? 'border-orange-500 bg-orange-50 shadow-sm'
-                  : 'border-gray-200 hover:border-gray-300 bg-white'
+                role === "COURIER"
+                  ? "border-orange-500 bg-orange-50 shadow-sm"
+                  : "border-gray-200 hover:border-gray-300 bg-white"
               }`}
             >
               <Truck
-                className={`w-7 h-7 ${role === 'COURIER' ? 'text-orange-500' : 'text-gray-400'}`}
+                className={`w-7 h-7 ${role === "COURIER" ? "text-orange-500" : "text-gray-400"}`}
               />
               <span
                 className={`text-sm font-bold ${
-                  role === 'COURIER' ? 'text-orange-700' : 'text-gray-600'
+                  role === "COURIER" ? "text-orange-700" : "text-gray-600"
                 }`}
               >
                 I&apos;m a Courier
               </span>
-              <span className="text-xs text-gray-400 text-center">Earn by delivering</span>
+              <span className="text-xs text-gray-400 text-center">
+                Earn by delivering
+              </span>
             </button>
           </div>
 
           {/* Role benefit hint */}
           <div
             className={`text-xs p-3 rounded-xl mb-5 ${
-              role === 'SENDER'
-                ? 'bg-orange-50 text-orange-700 border border-orange-100'
-                : 'bg-blue-50 text-blue-700 border border-blue-100'
+              role === "SENDER"
+                ? "bg-orange-50 text-orange-700 border border-orange-100"
+                : "bg-blue-50 text-blue-700 border border-blue-100"
             }`}
           >
-            {role === 'SENDER'
-              ? '📦 Place deliveries, track parcels in real-time, and pay securely via escrow.'
-              : '🚴 Accept orders in your zone, earn with peak-hour bonuses, get paid instantly.'}
+            {role === "SENDER"
+              ? "📦 Place deliveries, track parcels in real-time, and pay securely via escrow."
+              : "🚴 Accept orders in your zone, earn with peak-hour bonuses, get paid instantly."}
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -153,7 +163,7 @@ function RegisterForm() {
               <label className="label">Password *</label>
               <div className="relative">
                 <input
-                  type={showPassword ? 'text' : 'password'}
+                  type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="input pr-10"
@@ -166,7 +176,11 @@ function RegisterForm() {
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
                 </button>
               </div>
               {password.length > 0 && password.length < 8 && (
@@ -194,14 +208,17 @@ function RegisterForm() {
                   Creating account...
                 </span>
               ) : (
-                `Create ${role === 'SENDER' ? 'Sender' : 'Courier'} Account`
+                `Create ${role === "SENDER" ? "Sender" : "Courier"} Account`
               )}
             </button>
           </form>
 
           <p className="text-center text-sm text-gray-500 mt-6">
-            Already have an account?{' '}
-            <Link href="/login" className="text-orange-500 font-semibold hover:underline">
+            Already have an account?{" "}
+            <Link
+              href="/login"
+              className="text-orange-500 font-semibold hover:underline"
+            >
               Sign in
             </Link>
           </p>
@@ -214,7 +231,7 @@ function RegisterForm() {
         </p>
       </div>
     </div>
-  )
+  );
 }
 
 export default function RegisterPage() {
@@ -228,5 +245,5 @@ export default function RegisterPage() {
     >
       <RegisterForm />
     </Suspense>
-  )
+  );
 }
